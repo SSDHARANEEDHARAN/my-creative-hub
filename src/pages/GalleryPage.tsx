@@ -168,21 +168,16 @@ class GallerySlider {
       frame.setAttribute("style", "width:100%;height:100%;border:0;");
       div.appendChild(frame);
 
-      // Cross-origin iframes swallow their mouse boundary events. This invisible
-      // layer keeps hover previews reliable without changing the card's design.
-      const hoverArea = document.createElement("div");
-      hoverArea.setAttribute("style", "position:absolute;inset:0;z-index:2;");
-      hoverArea.setAttribute("aria-hidden", "true");
-      div.appendChild(hoverArea);
-
+      // Observe the card boundary without covering the embedded player: its
+      // controls must still receive clicks, touch gestures and keyboard focus.
       // Drive's embedded player accepts an autoplay query parameter. Reloading
       // the original preview URL on mouse leave stops it and restores its poster.
-      hoverArea.addEventListener("mouseenter", () => {
+      div.addEventListener("mouseenter", () => {
         const autoplayUrl = new URL(item.src);
         autoplayUrl.searchParams.set("autoplay", "1");
         if (frame.src !== autoplayUrl.toString()) frame.src = autoplayUrl.toString();
       });
-      hoverArea.addEventListener("mouseleave", () => {
+      div.addEventListener("mouseleave", () => {
         if (frame.src !== item.src) frame.src = item.src;
       });
     } else if (item.type === "video") {
