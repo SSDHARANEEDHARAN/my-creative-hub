@@ -1,4 +1,6 @@
-import { useState, memo } from "react";
+import { useEffect, useState, memo } from "react";
+import { ImageOff } from "lucide-react";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -18,6 +20,11 @@ const LazyImage = memo(
     const [loaded, setLoaded] = useState(false);
     const [failed, setFailed] = useState(false);
 
+    useEffect(() => {
+      setLoaded(false);
+      setFailed(false);
+    }, [src]);
+
     return (
       <div className={`relative overflow-hidden bg-muted ${wrapperClassName}`}>
         {!loaded && !failed && (
@@ -25,8 +32,14 @@ const LazyImage = memo(
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-foreground/10 to-transparent animate-shimmer" />
           </div>
         )}
+        {failed && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-3 text-center text-muted-foreground" role="img" aria-label={`${alt} — image unavailable`}>
+            <ImageOff className="h-6 w-6" aria-hidden="true" />
+            <span className="text-xs">Image unavailable</span>
+          </div>
+        )}
         <img
-          src={src}
+          src={resolveProjectImageUrl(src)}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           decoding={priority ? "sync" : "async"}

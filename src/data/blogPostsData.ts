@@ -4,6 +4,8 @@ export interface BlogPost {
   excerpt: string;
   content: string;
   image: string;
+  /** Optional additional cover photos for the automatic card slideshow. */
+  images?: string[];
   date: string;
   readTime: string;
   category: string;

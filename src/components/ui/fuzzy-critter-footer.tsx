@@ -60,11 +60,13 @@ export type FuzzyCritterFooterProps = {
 const CSS =
   ".fcf-root{--color-border:hsl(var(--border));--color-background:hsl(var(--background));--color-foreground:hsl(var(--foreground));--color-muted-foreground:hsl(var(--muted-foreground));--color-primary:hsl(var(--primary));position:relative;overflow:hidden;width:100%;box-sizing:border-box;padding:72px clamp(20px,5vw,64px) 0;border-top:1px solid var(--color-border);background:var(--color-background);color:var(--color-foreground);font-family:'Outfit','Source Sans 3',ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
   ".fcf-root *,.fcf-root *::before,.fcf-root *::after{box-sizing:border-box}" +
-  ".fcf-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:48px}" +
+  ".fcf-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:48px;text-align:center}" +
   ".fcf-name{margin:0;font-size:22px;line-height:1.2;font-weight:500;letter-spacing:-.02em}" +
-  ".fcf-tag{margin:8px 0 0;max-width:26ch;font-size:15px;line-height:1.5;color:var(--color-muted-foreground)}" +
-  ".fcf-brand-content{margin-top:22px;max-width:34rem}" +
-  ".fcf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}" +
+  ".fcf-tag{margin:8px auto 0;max-width:26ch;font-size:15px;line-height:1.5;color:var(--color-muted-foreground)}" +
+  ".fcf-brand-content{margin:22px auto 0;max-width:34rem;text-align:center}" +
+  ".fcf-brand-content form{max-width:26rem;margin-inline:auto}" +
+  ".fcf-brand-content .flex{justify-content:center}" +
+  ".fcf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:center}" +
   ".fcf-ct{margin:0 0 14px;font-size:13px;line-height:1.2;color:var(--color-muted-foreground)}" +
   ".fcf-list{margin:0;padding:0;list-style:none}" +
   ".fcf-list li{margin:0;line-height:1.3}" +
@@ -72,13 +74,13 @@ const CSS =
   ".fcf-link{position:relative;z-index:3;color:var(--color-foreground);text-decoration:none;font-size:15px;transition:color .2s ease}" +
   ".fcf-link:hover{color:var(--color-muted-foreground)}" +
   ".fcf-link:focus-visible,.fcf-again:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:2px}" +
-  ".fcf-bottom{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 24px;margin-top:64px;padding-top:20px;border-top:1px solid var(--color-border);font-size:13px;line-height:1.3;color:var(--color-muted-foreground)}" +
-  ".fcf-legal{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:20px}" +
+  ".fcf-bottom{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 24px;margin-top:64px;padding-top:20px;border-top:1px solid var(--color-border);font-size:13px;line-height:1.3;text-align:center;color:var(--color-muted-foreground)}" +
+  ".fcf-legal{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:20px}" +
   ".fcf-legal .fcf-link{font-size:13px;color:var(--color-muted-foreground)}" +
   ".fcf-legal .fcf-link:hover{color:var(--color-foreground)}" +
   ".fcf-again{margin:0;padding:0;border:0;background:none;font:inherit;line-height:inherit;color:var(--color-foreground);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--color-border);transition:text-decoration-color .2s ease}" +
   ".fcf-again:hover{text-decoration-color:currentColor}" +
-  ".fcf-word{position:relative;z-index:1;display:block;left:50%;width:max-content;margin:clamp(48px,7vw,110px) 0 0;padding:0 .065em .05em 0;transform:translateX(-50%);font-size:22vw;font-weight:400;letter-spacing:-.065em;line-height:.82;white-space:nowrap;color:var(--color-foreground);user-select:none;-webkit-user-select:none}" +
+  ".fcf-word{position:relative;z-index:1;display:block;left:50%;width:max-content;margin:clamp(48px,7vw,110px) 0 0;padding:0 .065em .05em 0;transform:translateX(-50%);font-size:22vw;font-weight:400;letter-spacing:-.065em;line-height:.82;white-space:nowrap;color:var(--color-foreground);opacity:.24;user-select:none;-webkit-user-select:none}" +
   ".fcf-ch{display:inline-block;transform-origin:50% 0}" +
   ".fcf-stage{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease}" +
   ".fcf-stage.fcf-ready{opacity:1}" +
@@ -921,16 +923,20 @@ export default function FuzzyCritterFooter({
   React.useEffect(() => {
     const word = wordRef.current, root = rootRef.current
     if (!word || !root) return
-    const fit = () => {
+    let lastWidth = -1
+    const fit = (force = false) => {
+      const width = root.clientWidth
+      if (!force && Math.abs(width - lastWidth) < 0.5) return
+      lastWidth = width
       word.style.fontSize = "100px"
       const natural = word.scrollWidth
-      if (natural > 0) word.style.fontSize = Math.max(40, (100 * root.clientWidth * 0.965) / natural) + "px"
+      if (natural > 0) word.style.fontSize = Math.max(40, (100 * width * 0.965) / natural) + "px"
     }
-    fit()
-    const ro = new ResizeObserver(fit)
+    fit(true)
+    const ro = new ResizeObserver(() => fit())
     ro.observe(root)
     let alive = true
-    document.fonts?.ready.then(() => { if (alive) fit() }).catch(() => {})
+    document.fonts?.ready.then(() => { if (alive) fit(true) }).catch(() => {})
     return () => { alive = false; ro.disconnect() }
   }, [wordmark])
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Award, ShieldCheck, Lock } from "lucide-react";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 
 interface Certificate {
   name: string;
@@ -148,7 +149,7 @@ const CertificateModal = ({ certificate, isOpen, onClose }: CertificateModalProp
                 }}
               >
                 <img 
-                  src={certificate.image}
+                  src={resolveProjectImageUrl(certificate.image)}
                   alt={certificate.name}
                   className="w-full h-auto border-4 border-primary/20"
                   draggable={false}

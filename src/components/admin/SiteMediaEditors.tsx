@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { BUNDLED_MEDIA } from "@/lib/galleryMedia";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 import { connectors } from "@/components/ConnectorSkills";
 import {
   fetchGalleryOverrides,
@@ -70,7 +71,7 @@ export const GalleryEditor = () => {
                 {m.type === "video" ? (
                   <video src={m.src} className="w-full aspect-video object-cover bg-muted" muted preload="metadata" />
                 ) : (
-                  <img src={m.src} alt={m.title} loading="lazy" className="w-full aspect-video object-cover bg-muted" />
+                  <img src={resolveProjectImageUrl(m.src)} alt={m.title} loading="lazy" className="w-full aspect-video object-cover bg-muted" />
                 )}
                 <Input placeholder={m.title} value={o.title ?? ""} onChange={(e) => patch(m.base, i, { title: e.target.value || null })} aria-label="Title" />
                 <Textarea rows={2} placeholder={m.description ?? "Description"} value={o.description ?? ""} onChange={(e) => patch(m.base, i, { description: e.target.value || null })} aria-label="Description" />
@@ -183,7 +184,7 @@ export const ToolchainEditor = () => {
             return (
               <div key={c.name} className={`p-3 grid gap-2 md:grid-cols-[3rem_10rem_1fr_auto] md:items-center ${o.hidden ? "opacity-50" : ""}`}>
                 <div className="w-12 h-12 border-2 border-border flex items-center justify-center bg-background">
-                  {o.logo_url ? <img src={o.logo_url} alt={`${c.name} logo`} className="w-7 h-7 object-contain" /> : <span className="text-[10px] text-muted-foreground">auto</span>}
+                  {o.logo_url ? <img src={resolveProjectImageUrl(o.logo_url)} alt={`${c.name} logo`} className="w-7 h-7 object-contain" /> : <span className="text-[10px] text-muted-foreground">auto</span>}
                 </div>
                 <div className="font-medium text-sm">{c.name}</div>
                 <div className="grid gap-2 sm:grid-cols-2">

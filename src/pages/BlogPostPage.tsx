@@ -21,6 +21,7 @@ import { useBlogData } from "@/hooks/useBlogData";
 import { blogPosts } from "@/data/blogPostsData";
 import BlogDownloadButton from "@/components/blog/BlogDownloadButton";
 import { useDownloadCount } from "@/hooks/useDownloadCount";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 
 const BlogPostPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -141,7 +142,7 @@ const BlogPostPage = () => {
               onClick={(e) => { handleDoubleTapArea(e); }}
               onDoubleClick={(e) => e.preventDefault()}
             >
-              <img src={post.image} alt={post.title} className="block w-full h-full object-cover hover:scale-105 transition-transform duration-300 pointer-events-none" />
+              <img src={resolveProjectImageUrl(post.image)} alt={post.title} className="block w-full h-full object-cover hover:scale-105 transition-transform duration-300 pointer-events-none" />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
               <button
                 type="button"

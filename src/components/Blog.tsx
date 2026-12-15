@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Sparkles, MessageCircle, Clock, ArrowRight, BookOpen, TrendingUp, Send, Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
+import ProjectImageCarousel from "@/components/ProjectImageCarousel";
+import { blogCardImages } from "@/lib/cardImages";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { toast } from "@/hooks/use-toast";
@@ -45,6 +47,7 @@ interface BlogPost {
   excerpt: string;
   content: string;
   image: string;
+  images?: string[];
   date: string;
   readTime: string;
   likes: number;
@@ -339,11 +342,7 @@ const Blog = () => {
         >
           <div className="grid md:grid-cols-2 gap-0">
             <div className="relative overflow-hidden aspect-[4/3] md:aspect-auto">
-              <img
-                src={featuredPost.image}
-                alt={featuredPost.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
+              <ProjectImageCarousel images={blogCardImages(featuredPost)} title={featuredPost.title} showControls={false} />
               <div className="absolute top-4 left-4 flex gap-2">
                 <span className="px-3 py-1 bg-primary text-primary-foreground text-xs font-semibold rounded-full flex items-center gap-1">
                   <TrendingUp size={12} /> Trending
@@ -400,11 +399,7 @@ const Blog = () => {
               onClick={() => setSelectedPost(post)}
             >
               <div className="relative overflow-hidden aspect-[16/10]">
-                <img
-                  src={post.image}
-                  alt={post.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
+                <ProjectImageCarousel images={blogCardImages(post)} title={post.title} showControls={false} />
                 <div className="absolute top-4 left-4">
                   <span className="px-3 py-1 bg-card/90 backdrop-blur-sm text-foreground text-xs font-medium rounded-full">
                     {post.category}
@@ -467,11 +462,7 @@ const Blog = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative aspect-video">
-              <img
-                src={selectedPost.image}
-                alt={selectedPost.title}
-                className="w-full h-full object-cover"
-              />
+              <ProjectImageCarousel images={blogCardImages(selectedPost)} title={selectedPost.title} showControls={false} />
               <button
                 onClick={() => setSelectedPost(null)}
                 className="absolute top-4 right-4 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center text-foreground hover:bg-card transition-colors border border-border"

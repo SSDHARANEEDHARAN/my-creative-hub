@@ -1,6 +1,7 @@
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import { BookOpen, Code2, Lightbulb, ChevronRight, Quote, Table2, ListChecks } from "lucide-react";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 
 interface StyledArticleRendererProps {
   content: string;
@@ -152,7 +153,7 @@ const StyledArticleRenderer = ({ content }: StyledArticleRendererProps) => {
           img: ({ src, alt }) => (
             <div className="pl-0 sm:pl-14 my-6">
               <div className="rounded-xl overflow-hidden border border-border">
-                <img src={src} alt={alt || ""} className="w-full h-auto" loading="lazy" />
+                <img src={src ? resolveProjectImageUrl(src) : undefined} alt={alt || ""} className="w-full h-auto" loading="lazy" />
                 {alt && (
                   <div className="px-4 py-2 bg-secondary/30 text-xs text-muted-foreground text-center">{alt}</div>
                 )}

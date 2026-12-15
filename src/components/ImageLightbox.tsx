@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 
 interface ImageLightboxProps {
   images: { src: string; alt: string }[];
@@ -132,7 +133,7 @@ const ImageLightbox = ({ images, initialIndex = 0, isOpen, onClose }: ImageLight
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.92 }}
             transition={{ duration: 0.2 }}
-            src={images[currentIndex].src}
+            src={resolveProjectImageUrl(images[currentIndex].src)}
             alt={images[currentIndex].alt}
             className="max-w-full max-h-[75vh] object-contain cursor-default select-none"
             loading="lazy"
@@ -159,7 +160,7 @@ const ImageLightbox = ({ images, initialIndex = 0, isOpen, onClose }: ImageLight
                 aria-label={`View image ${idx + 1}`}
               >
                 <img
-                  src={img.src}
+                  src={resolveProjectImageUrl(img.src)}
                   alt={img.alt}
                   className="w-full h-full object-cover"
                   loading="lazy"

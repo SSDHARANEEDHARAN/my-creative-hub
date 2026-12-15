@@ -30,6 +30,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { blogPosts as staticBlogPosts } from "@/data/blogPostsData";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 
 // ─── Types ───────────────────────────────────────────────────────
 interface Comment {
@@ -932,7 +933,7 @@ const AdminModerationPage = () => {
                     {blogs.map(blog => (
                       <Card key={blog.id}>
                         <CardContent className="pt-4 pb-4 flex items-center gap-4">
-                          {blog.cover_image && <img src={blog.cover_image} alt="" className="w-16 h-16 rounded object-cover flex-shrink-0" />}
+                          {blog.cover_image && <img src={resolveProjectImageUrl(blog.cover_image)} alt="" className="w-16 h-16 rounded object-cover flex-shrink-0" />}
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{blog.title}</p>
                             <p className="text-xs text-muted-foreground">{blog.category} · {blog.read_time}</p>
@@ -967,7 +968,7 @@ const AdminModerationPage = () => {
                       return (
                         <Card key={sp.id} className={isHidden ? "opacity-60" : ""}>
                           <CardContent className="pt-3 pb-3 flex items-center gap-3">
-                            <img src={sp.image} alt="" className="w-12 h-12 rounded object-cover flex-shrink-0" onError={(e) => { (e.target as HTMLImageElement).style.visibility = "hidden"; }} />
+                            <img src={resolveProjectImageUrl(sp.image)} alt="" className="w-12 h-12 rounded object-cover flex-shrink-0" onError={(e) => { (e.target as HTMLImageElement).style.visibility = "hidden"; }} />
                             <div className="flex-1 min-w-0">
                               <p className="font-medium truncate text-sm">{sp.title}</p>
                               <p className="text-xs text-muted-foreground">{sp.category} · id: {sp.id}</p>
@@ -1021,7 +1022,7 @@ const AdminModerationPage = () => {
                     {projects.map(project => (
                       <Card key={project.id}>
                         <CardContent className="pt-4 pb-4 flex items-center gap-4">
-                          {project.images?.[0] && <img src={project.images[0]} alt="" className="w-16 h-16 rounded object-cover flex-shrink-0" />}
+                          {project.images?.[0] && <img src={resolveProjectImageUrl(project.images[0])} alt="" className="w-16 h-16 rounded object-cover flex-shrink-0" />}
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{project.title}</p>
                             <p className="text-xs text-muted-foreground">{project.category} · {(project.tech_stack || []).join(", ")}</p>
@@ -1098,7 +1099,7 @@ const AdminModerationPage = () => {
                     {certificates.map(cert => (
                       <Card key={cert.id}>
                         <CardContent className="pt-4 pb-4 flex items-center gap-4">
-                          {cert.image_url && <img src={cert.image_url} alt="" className="w-16 h-16 rounded object-cover flex-shrink-0" />}
+                          {cert.image_url && <img src={resolveProjectImageUrl(cert.image_url)} alt="" className="w-16 h-16 rounded object-cover flex-shrink-0" />}
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{cert.title}</p>
                             <p className="text-xs text-muted-foreground">{cert.issuer} {cert.date && `· ${cert.date}`}</p>
@@ -1507,7 +1508,7 @@ const AdminModerationPage = () => {
                   <input type="file" accept="image/*" className="hidden" onChange={handleBlogImageUpload} />
                 </label>
               </div>
-              {blogForm.cover_image && <img src={blogForm.cover_image} alt="Cover preview" className="w-full h-40 object-cover rounded" />}
+              {blogForm.cover_image && <img src={resolveProjectImageUrl(blogForm.cover_image)} alt="Cover preview" className="w-full h-40 object-cover rounded" />}
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -1519,7 +1520,7 @@ const AdminModerationPage = () => {
               {showPreview ? (
                 <div className="border border-border bg-background p-4 sm:p-8 max-h-[60vh] overflow-y-auto">
                   <article className="max-w-3xl mx-auto">
-                    {blogForm.cover_image && <img src={blogForm.cover_image} alt={blogForm.title || "Cover"} className="w-full max-h-80 object-cover mb-6" />}
+                    {blogForm.cover_image && <img src={resolveProjectImageUrl(blogForm.cover_image)} alt={blogForm.title || "Cover"} className="w-full max-h-80 object-cover mb-6" />}
                     <p className="text-xs uppercase tracking-wide text-primary">{blogForm.category || "tech"}{blogForm.read_time ? ` · ${blogForm.read_time}` : ""}</p>
                     <h1 className="font-display text-2xl sm:text-3xl font-bold mt-2 mb-3 text-foreground">{blogForm.title || "Untitled post"}</h1>
                     {blogForm.excerpt && <p className="text-muted-foreground mb-6">{blogForm.excerpt}</p>}
@@ -1593,7 +1594,7 @@ const AdminModerationPage = () => {
               <div className="flex gap-2 flex-wrap">
                 {(projectForm.images || []).map((img, i) => (
                   <div key={i} className="relative group w-20 h-20">
-                    <img src={img} alt="" className="w-full h-full object-cover rounded" />
+                    <img src={resolveProjectImageUrl(img)} alt="" className="w-full h-full object-cover rounded" />
                     <button onClick={() => setProjectForm(p => ({ ...p, images: (p.images || []).filter((_, idx) => idx !== i) }))} className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">×</button>
                   </div>
                 ))}
@@ -1668,7 +1669,7 @@ const AdminModerationPage = () => {
                   <input type="file" accept="image/*" className="hidden" onChange={handleCertImageUpload} />
                 </label>
               </div>
-              {certForm.image_url && <img src={certForm.image_url} alt="Preview" className="w-full h-32 object-cover rounded" />}
+              {certForm.image_url && <img src={resolveProjectImageUrl(certForm.image_url)} alt="Preview" className="w-full h-32 object-cover rounded" />}
             </div>
             <Input placeholder="Sort Order" type="number" value={certForm.sort_order || 0} onChange={e => setCertForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} />
             <div className="flex gap-3 justify-end pt-2">

@@ -3,6 +3,7 @@ import { ArrowRight, Heart, Eye, Image as ImageIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import NotchedProjectCover from "@/components/NotchedProjectCover";
+import ProjectImageCarousel from "@/components/ProjectImageCarousel";
 import ImageLightbox from "./ImageLightbox";
 import LoginPopupModal from "./LoginPopupModal";
 import { useExplorationLike } from "@/hooks/useExplorationLike";
@@ -47,13 +48,8 @@ const ExplorationCard = ({ item, preview = false }: { item: Exploration; preview
         badge={item.status || "In progress"}
         label={`Open ${item.title}`}
       >
-        {images[0] ? (
-          <img
-            src={images[0].src}
-            alt={item.title}
-            loading={preview ? "eager" : "lazy"}
-            className="w-full h-full object-cover transition-transform duration-500 motion-reduce:transition-none group-hover/project-card:scale-[1.03]"
-          />
+        {images.length > 0 ? (
+          <ProjectImageCarousel images={item.images ?? []} title={item.title} showControls={false} />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/15 to-accent/15">
             <ImageIcon size={32} className="text-muted-foreground" />

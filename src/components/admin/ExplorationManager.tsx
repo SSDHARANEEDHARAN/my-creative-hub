@@ -10,6 +10,7 @@ import ExplorationPartsManager from "@/components/admin/ExplorationPartsManager"
 import ExplorationOffersManager from "@/components/admin/ExplorationOffersManager";
 import { parseExplorationPrice } from "@/lib/explorationPrice";
 import { drivePreviewUrl } from "@/lib/siteOverrides";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Trash2, Edit, Eye, EyeOff, Loader2 } from "lucide-react";
 
@@ -276,7 +277,7 @@ const ExplorationManager = () => {
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {form.images.map((url) => (
                 <div key={url} className="relative">
-                  <img src={url} alt="" className="w-full aspect-square object-cover border border-border" />
+                  <img src={resolveProjectImageUrl(url)} alt="" className="w-full aspect-square object-cover border border-border" />
                   <Button type="button" size="icon" variant="ghost" aria-label="Remove photo" disabled={saving || uploading} className="absolute top-1 right-1 bg-background/90 h-8 w-8" onClick={() => setForm((f) => ({ ...f, images: f.images.filter((u) => u !== url) }))}>
                     <Trash2 className="w-3 h-3 text-destructive" />
                   </Button>
@@ -315,7 +316,7 @@ const ExplorationManager = () => {
         <div className="space-y-3">
           {items.map((item) => (
             <div key={item.id} className="border border-border p-4 bg-card flex flex-col sm:flex-row sm:items-start gap-3">
-              {item.images?.[0] && <img src={item.images[0]} alt="" className="w-full sm:w-24 h-32 sm:h-24 object-cover border border-border" />}
+              {item.images?.[0] && <img src={resolveProjectImageUrl(item.images[0])} alt="" className="w-full sm:w-24 h-32 sm:h-24 object-cover border border-border" />}
               <div className="flex-1">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <span className="font-medium">{item.title}</span>

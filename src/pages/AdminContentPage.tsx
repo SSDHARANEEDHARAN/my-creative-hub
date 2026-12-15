@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "@/hooks/use-toast";
 import { getAllProjects } from "@/data/projectsData";
 import { blogPosts } from "@/data/blogPostsData";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 import { useProjectListCounts } from "@/hooks/useProjectData";
 import { useBlogListCounts } from "@/hooks/useBlogData";
 import {
@@ -218,7 +219,7 @@ const AdminContentPage = () => {
             const c = counts(it);
             return (
               <button key={`${it.kind}-${it.id}`} onClick={() => open(it)} className="w-full flex items-center gap-4 p-3 text-left hover:bg-secondary transition-colors">
-                {it.image ? <img src={it.image} alt="" className="w-16 h-12 object-cover border border-border shrink-0" /> : <div className="w-16 h-12 bg-muted shrink-0" />}
+                {it.image ? <img src={resolveProjectImageUrl(it.image)} alt="" className="w-16 h-12 object-cover border border-border shrink-0" /> : <div className="w-16 h-12 bg-muted shrink-0" />}
                 <div className="flex-1 min-w-0">
                   <div className="font-medium truncate">{it.title}</div>
                   <div className="text-xs text-muted-foreground capitalize">{it.sub}</div>
@@ -320,6 +321,7 @@ const AdminContentPage = () => {
                     {field("date", "Date")}
                     {field("readTime", "Read time")}
                     {field("image", "Cover image URL")}
+                    {field("images", "Slideshow image URLs (optional, one per line)", "textarea", 4)}
                     {field("content", "Content (markdown)", "textarea", 14)}
                   </>
                 )}

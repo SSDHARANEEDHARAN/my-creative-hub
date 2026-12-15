@@ -27,7 +27,7 @@ const targetFor = (kind: ContentKind, id: string): any =>
 
 const EDITABLE: Record<ContentKind, string[]> = {
   project: ["title", "description", "images", "tags", "articleUrl", "githubUrl", "liveUrl", "videoUrl", "videoUrls", "featured"],
-  blog: ["title", "excerpt", "content", "image", "date", "readTime", "category"],
+  blog: ["title", "excerpt", "content", "image", "images", "date", "readTime", "category"],
 };
 
 // Image URLs differ per build (dev: /src/assets/x.png, prod: /assets/x-<hash>.png).

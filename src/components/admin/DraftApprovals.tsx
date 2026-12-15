@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { CheckCircle, Eye, FileText, Loader2, Pencil } from "lucide-react";
+import { resolveProjectImageUrl } from "@/lib/projectPhotoUrl";
 
 type Draft = { id: string; title: string; slug: string; excerpt: string; content: string; cover_image: string | null; category: string; read_time: string | null; created_at: string };
 
@@ -64,7 +65,7 @@ const DraftApprovals = () => {
               </div>
               {open === d.id && (
                 <article className="mt-4 border-t border-border pt-4 max-w-3xl mx-auto">
-                  {d.cover_image && <img src={d.cover_image} alt={d.title} className="w-full max-h-80 object-cover mb-4" />}
+                  {d.cover_image && <img src={resolveProjectImageUrl(d.cover_image)} alt={d.title} className="w-full max-h-80 object-cover mb-4" />}
                   <p className="text-xs uppercase tracking-wide text-primary">{d.category}{d.read_time ? ` · ${d.read_time}` : ""}</p>
                   <h3 className="font-display text-2xl font-bold mt-1 mb-2">{d.title}</h3>
                   {d.excerpt && <p className="text-muted-foreground mb-4">{d.excerpt}</p>}
