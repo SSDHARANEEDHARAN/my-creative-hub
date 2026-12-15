@@ -21,6 +21,7 @@ const Footer = forwardRef<HTMLElement, FooterProps>(({ persisted }, ref) => {
       name="SS. Tharan"
       featureTitle="Explore more unique features in my folio"
       quote={quote}
+      signature="S.S.THARANEE"
       tagline="Creating innovative mechatronics solutions and advanced engineering designs — from robotics to automation systems."
       columns={[
         {

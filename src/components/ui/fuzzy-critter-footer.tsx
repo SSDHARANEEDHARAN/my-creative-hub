@@ -27,6 +27,8 @@ export type FuzzyCritterFooterProps = {
   featureTitle?: string
   /** Quote shown below the invitation */
   quote?: string
+  /** Compact signature shown below the quote */
+  signature?: string
   /** Small name over the tagline */
   name?: string
   tagline?: string
@@ -85,6 +87,7 @@ const CSS =
   ".fcf-feature{position:relative;z-index:1;max-width:58rem;margin:clamp(48px,7vw,110px) auto 0;padding:0 20px clamp(170px,25vw,340px);text-align:center}" +
   ".fcf-feature-title{margin:0;font-size:clamp(16px,1.8vw,23px);line-height:1.35;font-weight:500;letter-spacing:-.02em}" +
   ".fcf-quote{margin:14px auto 0;max-width:44rem;font-size:clamp(15px,1.5vw,19px);line-height:1.6;color:var(--color-muted-foreground)}" +
+  ".fcf-signature{margin:20px auto 0;font-size:clamp(16px,2vw,24px);line-height:1.1;font-weight:500;letter-spacing:.08em;white-space:nowrap;color:var(--color-muted-foreground);opacity:.38}" +
   ".fcf-stage{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease}" +
   ".fcf-stage.fcf-ready{opacity:1}" +
   ".fcf-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}" +
@@ -422,6 +425,7 @@ type Rig = {
 export default function FuzzyCritterFooter({
   featureTitle = "Explore more unique features in my folio",
   quote = "Engineering turns curiosity into systems that move, sense, and solve.",
+  signature = "S.S.THARANEE",
   name = "SS. Tharan",
   tagline = "Creating innovative mechatronics solutions and advanced engineering designs — from robotics to automation systems.",
   columns = DEFAULT_COLUMNS,
@@ -962,6 +966,7 @@ export default function FuzzyCritterFooter({
       <div ref={featureRef} className="fcf-feature">
         <p className="fcf-feature-title">{featureTitle}</p>
         <blockquote className="fcf-quote" data-testid="footer-quote">“{quote}”</blockquote>
+        <p className="fcf-signature" data-testid="footer-signature">{signature}</p>
       </div>
       <div
         ref={stageRef}
