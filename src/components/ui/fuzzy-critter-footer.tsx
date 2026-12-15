@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import * as THREE from "three"
+import { Link } from "react-router-dom"
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js"
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js"
