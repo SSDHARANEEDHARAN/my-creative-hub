@@ -23,8 +23,10 @@ export type FooterLink = { label: string; href: string }
 export type FooterColumn = { title: string; links: FooterLink[] }
 
 export type FuzzyCritterFooterProps = {
-  /** The giant word along the bottom; it fits the footer width */
-  wordmark?: string
+  /** Invitation shown above the animated characters */
+  featureTitle?: string
+  /** Quote shown below the invitation */
+  quote?: string
   /** Small name over the tagline */
   name?: string
   tagline?: string
@@ -44,7 +46,7 @@ export type FuzzyCritterFooterProps = {
   /** Little synthesised blips on grab, click and landing */
   sound?: boolean
   volume?: number
-  /** The wordmark arcs while the footer is partly on screen and straightens as it settles */
+  /** Delay the creature entrance briefly as the footer settles */
   curve?: boolean
   /** Now and then a resting creature hops on its own */
   idleHops?: boolean
@@ -80,8 +82,9 @@ const CSS =
   ".fcf-legal .fcf-link:hover{color:var(--color-foreground)}" +
   ".fcf-again{margin:0;padding:0;border:0;background:none;font:inherit;line-height:inherit;color:var(--color-foreground);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--color-border);transition:text-decoration-color .2s ease}" +
   ".fcf-again:hover{text-decoration-color:currentColor}" +
-  ".fcf-word{position:relative;z-index:1;display:block;left:50%;width:max-content;margin:clamp(48px,7vw,110px) 0 0;padding:0 .065em .05em 0;transform:translateX(-50%);font-size:22vw;font-weight:400;letter-spacing:-.065em;line-height:.82;white-space:nowrap;color:var(--color-foreground);opacity:.24;user-select:none;-webkit-user-select:none}" +
-  ".fcf-ch{display:inline-block;transform-origin:50% 0}" +
+  ".fcf-feature{position:relative;z-index:1;max-width:58rem;margin:clamp(48px,7vw,110px) auto 0;padding:0 20px clamp(170px,25vw,340px);text-align:center}" +
+  ".fcf-feature-title{margin:0;font-size:clamp(16px,1.8vw,23px);line-height:1.35;font-weight:500;letter-spacing:-.02em}" +
+  ".fcf-quote{margin:14px auto 0;max-width:44rem;font-size:clamp(15px,1.5vw,19px);line-height:1.6;color:var(--color-muted-foreground)}" +
   ".fcf-stage{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease}" +
   ".fcf-stage.fcf-ready{opacity:1}" +
   ".fcf-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}" +
@@ -241,12 +244,6 @@ export function bodyAt(bodies: Body[], x: number, y: number) {
     if (b.live && Math.hypot(b.x - x, b.y - y) < b.r * 0.95) return i
   }
   return -1
-}
-
-/** Wordmark arc for glyph i of n at bend w (0 = straight): em offsets and degrees */
-export function arcFor(i: number, n: number, w: number) {
-  const c = n > 1 ? (i / (n - 1)) * 2 - 1 : 0
-  return { x: w * 0.14 * c, y: w * 0.2 * c * c, deg: w * 13 * c }
 }
 
 /** How far the footer still has to scroll in: 1 = just entering, 0 = fully on screen */
@@ -423,7 +420,8 @@ type Rig = {
 }
 
 export default function FuzzyCritterFooter({
-  wordmark = "THARANEE",
+  featureTitle = "Explore more unique features in my folio",
+  quote = "Engineering turns curiosity into systems that move, sense, and solve.",
   name = "SS. Tharan",
   tagline = "Creating innovative mechatronics solutions and advanced engineering designs — from robotics to automation systems.",
   columns = DEFAULT_COLUMNS,
@@ -446,7 +444,7 @@ export default function FuzzyCritterFooter({
   className,
 }: FuzzyCritterFooterProps) {
   const rootRef = React.useRef(null as HTMLElement | null)
-  const wordRef = React.useRef(null as HTMLDivElement | null)
+  const featureRef = React.useRef(null as HTMLDivElement | null)
   const stageRef = React.useRef(null as HTMLDivElement | null)
   const hazeRef = React.useRef(null as HTMLDivElement | null)
   const dropRef = React.useRef(() => {})
@@ -477,13 +475,13 @@ export default function FuzzyCritterFooter({
 
     const place = () => {
       const row = root.querySelector(".fcf-bottom") as HTMLElement | null
-      const word = wordRef.current, haze = hazeRef.current
+      const feature = featureRef.current, haze = hazeRef.current
       if (row) {
         const top = row.offsetTop + row.offsetHeight + 6
         stage.style.top = top + "px"
         if (haze) {
           haze.style.top = top + "px"
-          haze.style.height = Math.max(36, (word ? word.offsetTop : top + 150) - top - 4) + "px"
+          haze.style.height = Math.max(36, (feature ? feature.offsetTop : top + 150) - top - 4) + "px"
         }
       }
       world.w = Math.max(1, stage.clientWidth)
@@ -919,64 +917,6 @@ export default function FuzzyCritterFooter({
     }
   }, [critters, gravity, bounce, wind, density, idleHops, curve])
 
-  // ---- the wordmark fills the footer width ----
-  React.useEffect(() => {
-    const word = wordRef.current, root = rootRef.current
-    if (!word || !root) return
-    let lastWidth = -1
-    const fit = (force = false) => {
-      const width = root.clientWidth
-      if (!force && Math.abs(width - lastWidth) < 0.5) return
-      lastWidth = width
-      word.style.fontSize = "100px"
-      const natural = word.scrollWidth
-      if (natural > 0) word.style.fontSize = Math.max(40, (100 * width * 0.965) / natural) + "px"
-    }
-    fit(true)
-    const ro = new ResizeObserver(() => fit())
-    ro.observe(root)
-    let alive = true
-    document.fonts?.ready.then(() => { if (alive) fit(true) }).catch(() => {})
-    return () => { alive = false; ro.disconnect() }
-  }, [wordmark])
-
-  // ---- the arc: eased toward the scroll position, straight once the footer is all in ----
-  React.useEffect(() => {
-    const word = wordRef.current, root = rootRef.current
-    if (!word || !root || !curve || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const glyphs = Array.from(word.querySelectorAll(".fcf-ch")) as HTMLElement[]
-    let bend = 1, raf = 0
-    const aim = () => {
-      const r = root.getBoundingClientRect()
-      return bendFor(r.top, r.height, window.innerHeight)
-    }
-    const paint = (w: number) => {
-      glyphs.forEach((g, i) => {
-        const a = arcFor(i, glyphs.length, w)
-        g.style.transform = w < 1e-3 ? "" : "translate(" + a.x.toFixed(4) + "em," + a.y.toFixed(4) + "em) rotate(" + a.deg.toFixed(2) + "deg)"
-      })
-    }
-    const tick = () => {
-      raf = 0
-      const goal = aim()
-      bend += (goal - bend) * 0.14
-      if (Math.abs(goal - bend) < 1e-3) bend = goal
-      paint(bend)
-      if (bend !== goal) raf = requestAnimationFrame(tick)
-    }
-    const kick = () => { if (!raf) raf = requestAnimationFrame(tick) }
-    bend = aim()
-    paint(bend)
-    window.addEventListener("scroll", kick, { passive: true })
-    window.addEventListener("resize", kick)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener("scroll", kick)
-      window.removeEventListener("resize", kick)
-      glyphs.forEach((g) => (g.style.transform = ""))
-    }
-  }, [wordmark, curve])
-
   return (
     <footer
       ref={(node) => {
@@ -1019,12 +959,16 @@ export default function FuzzyCritterFooter({
           ) : null}
         </span>
       </div>
-      <div ref={wordRef} className="fcf-word" aria-label={wordmark} role="img">
-        {Array.from(wordmark).map((ch, i) => (
-          <span key={i} className="fcf-ch" aria-hidden="true">{ch}</span>
-        ))}
+      <div ref={featureRef} className="fcf-feature">
+        <p className="fcf-feature-title">{featureTitle}</p>
+        <blockquote className="fcf-quote" data-testid="footer-quote">“{quote}”</blockquote>
       </div>
-      <div ref={stageRef} className={"fcf-stage" + (ready ? " fcf-ready" : "")} aria-hidden="true" />
+      <div
+        ref={stageRef}
+        className={"fcf-stage" + (ready ? " fcf-ready" : "")}
+        data-testid="footer-animation"
+        aria-hidden="true"
+      />
       <div ref={hazeRef} className="fcf-haze" aria-hidden="true"><i /><i /><i /></div>
       <p className="fcf-sr">Six fuzzy creatures sit along the bottom of the footer. Drag them around, or click one to make it hop.</p>
     </footer>

@@ -1,6 +1,7 @@
-import { forwardRef, memo } from "react";
+import { forwardRef, memo, useState } from "react";
 import { ArrowUpRight, Mail } from "lucide-react";
 import FuzzyCritterFooter from "@/components/ui/fuzzy-critter-footer";
+import { selectFooterQuote } from "@/lib/footerQuotes";
 import NewsletterSubscription from "./NewsletterSubscription";
 import SocialLinks from "./SocialLinks";
 import { useLayoutContext } from "@/contexts/LayoutContext";
@@ -11,13 +12,15 @@ interface FooterProps {
 
 const Footer = forwardRef<HTMLElement, FooterProps>(({ persisted }, ref) => {
   const { globalLayoutEnabled } = useLayoutContext();
+  const [quote] = useState(selectFooterQuote);
   if (globalLayoutEnabled && !persisted) return null;
 
   return (
     <FuzzyCritterFooter
       rootRef={ref}
       name="SS. Tharan"
-      wordmark="THARANEE"
+      featureTitle="Explore more unique features in my folio"
+      quote={quote}
       tagline="Creating innovative mechatronics solutions and advanced engineering designs — from robotics to automation systems."
       columns={[
         {
